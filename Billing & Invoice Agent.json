@@ -1,0 +1,277 @@
+{
+  "name": "Billing & Invoice Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "1-s4HqvVOwVbv4Zq1Brev6tvFsQ8XT0CyklI3YVn8l3Y",
+          "mode": "list",
+          "cachedResultName": "Orion Consulting",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1-s4HqvVOwVbv4Zq1Brev6tvFsQ8XT0CyklI3YVn8l3Y/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Logs",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1-s4HqvVOwVbv4Zq1Brev6tvFsQ8XT0CyklI3YVn8l3Y/edit#gid=0"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        -192,
+        -32
+      ],
+      "id": "1fee8638-508d-48bb-93f9-113f2bb9f990",
+      "name": "Google Sheets Trigger",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "Wju1YFJ0RYJsGU0I",
+          "name": "Google Sheets Trigger account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        -96,
+        176
+      ],
+      "id": "3507bbaa-8083-4f1f-b89d-39343978c83d",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Input:\n\n{{ $json['Client Name'] }}\n{{ $json.Service }}\n{{ $json.Email }}\n{{ $json.Amount }}\n{{ $json.Discount }}",
+        "options": {
+          "systemMessage": "=Use the input fields from the prompt to calculate the\ninvoice number, invoice date, due date, taxes and\ntotal amount. Your task is to fill the generated\ninvoices sheet:\n\n- Invoice Number: Random string starting with ORIONCON\n(For example- ORIONCON01)\n- Invoice Date should be today ({{ $now }} )\n- Due Date should be 7 days after the invoice date\n- Taxes will be 18% of the amount\n- Discount field is given in percentage.\n- Total Amount will be Amount - Discount + Taxes\n- Make sure whatever invoice number you are generating is unique and it is not there already in the Excel sheet.\n\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        32,
+        -32
+      ],
+      "id": "f27a3b40-1dcd-4f26-8cef-1d4351c99f37",
+      "name": "Invoicer Agent"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1-s4HqvVOwVbv4Zq1Brev6tvFsQ8XT0CyklI3YVn8l3Y",
+          "mode": "list",
+          "cachedResultName": "Orion Consulting",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1-s4HqvVOwVbv4Zq1Brev6tvFsQ8XT0CyklI3YVn8l3Y/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 888370421,
+          "mode": "list",
+          "cachedResultName": "Generated Invoices",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1-s4HqvVOwVbv4Zq1Brev6tvFsQ8XT0CyklI3YVn8l3Y/edit#gid=888370421"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Invoice Number": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Invoice_Number', ``, 'string') }}",
+            "Client Name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Client_Name', ``, 'string') }}",
+            "Email": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Email', ``, 'string') }}",
+            "Invoice Date": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Invoice_Date', ``, 'string') }}",
+            "Due Date": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Due_Date', ``, 'string') }}",
+            "Service": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Service', ``, 'string') }}",
+            "Amount": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Amount', ``, 'string') }}",
+            "Taxes": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Taxes', ``, 'string') }}",
+            "Discount": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Discount', ``, 'string') }}",
+            "Total Amount": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Total_Amount', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Invoice Number",
+              "displayName": "Invoice Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Client Name",
+              "displayName": "Client Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Invoice Date",
+              "displayName": "Invoice Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Due Date",
+              "displayName": "Due Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Service",
+              "displayName": "Service",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Amount",
+              "displayName": "Amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Taxes",
+              "displayName": "Taxes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Discount",
+              "displayName": "Discount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Total Amount",
+              "displayName": "Total Amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        192,
+        176
+      ],
+      "id": "0103eba7-c80a-4e9c-a84a-d6488c0d8c44",
+      "name": "Append row in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "TUkz5pFxw8xV4kNt",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "Invoicer Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Invoicer Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "Invoicer Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "9b35f78a-2ca8-49ae-bee7-fd20bbd15cfd",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "57177913c1f6b5c7eb6ac6727e973ef8d794688e36789ed2b4ad9dc317215da8"
+  },
+  "nodeGroups": [],
+  "id": "rcw7ON826THEx1wm",
+  "tags": []
+}

@@ -1,149 +1,444 @@
-# 🧾 AI-Powered Billing & Invoice Automation Using n8n
+# 🧾 AI-Powered Billing & Invoice Automation
 
-An AI-powered billing and invoice automation workflow built using **n8n, Google Gemini 2.5 Flash Lite, and Google Sheets**. This project automates invoice record generation by processing client and service details, calculating billing information, and storing generated invoice records in Google Sheets.
+An intelligent, end-to-end invoice generation and delivery automation system built using **n8n, OpenAI, Google Sheets, and Gmail**.
+
+This project automates the invoice generation process, from receiving client information through Google Sheets to calculating discounts and taxes, storing invoice records, sending professional invoice emails, and updating processing status automatically.
+
+The workflow uses an AI Agent to handle invoice calculations and interact with connected Google Sheets and Gmail tools, reducing manual effort and improving the consistency of invoice processing.
+
+---
 
 ## 📌 Project Overview
 
-Billing and invoice management often involves repetitive administrative tasks such as collecting client details, calculating taxes and discounts, assigning invoice numbers, setting payment deadlines, and maintaining invoice records.
+Traditional invoice generation involves several repetitive tasks, including collecting client details, calculating discounts, applying taxes, generating invoice numbers, maintaining records, and sending invoices to customers.
 
-To simplify this process, I developed an automated invoicing workflow using n8n and an AI Agent.
+To simplify this process, I developed an AI-powered automation workflow using n8n.
 
-The workflow monitors a Google Sheets document for newly added billing records. When a new entry is detected, the Invoicer Agent processes the client information, generates the required invoice details, performs the configured calculations, and automatically stores the generated invoice record in a separate Google Sheets tab.
+The workflow monitors a Google Sheets input sheet for new client records. It checks the processing status, passes eligible records to an AI Agent, calculates the invoice details, appends the completed invoice to an output sheet, sends a professionally formatted invoice email through Gmail, and updates the original input record as `Done`.
 
-The main objective is to reduce manual effort, streamline billing operations, and demonstrate how AI agents can be integrated into everyday business processes.
+The entire process is designed to minimize manual intervention while maintaining accurate invoice records and consistent customer communication.
 
-## ⚙️ How the Workflow Works
+---
 
-**Workflow Architecture:**
+## 🎯 Project Objectives
 
-Google Sheets Trigger → Invoicer AI Agent → Google Sheets (Generated Invoices)
+- Automate invoice generation using an AI Agent.
+- Reduce manual data entry and repetitive administrative work.
+- Calculate discounts, taxes, and total payable amounts accurately.
+- Generate invoice numbers with a predefined company prefix.
+- Maintain organized invoice records in Google Sheets.
+- Automatically send invoice details to clients through Gmail.
+- Prevent already-processed records from being processed again.
+- Track invoice processing through status updates.
 
-### 1. Google Sheets Trigger – Input Data Collection
+---
 
-- Configured a Google Sheets Trigger to monitor the `Logs` worksheet.
-- Set the trigger to detect newly added rows.
-- Captures the billing information required to generate an invoice.
-
-**Input fields:**
-- Client Name
-- Service
-- Email
-- Amount
-- Discount
-
-### 2. Invoicer AI Agent – Intelligent Invoice Processing
-
-- Integrated an AI Agent using Google Gemini 2.5 Flash Lite.
-- Configured a system prompt to process the incoming billing information.
-- Instructed the agent to generate invoice details and perform the required calculations.
-- Configured invoice numbering with the `ORIONCON` prefix.
-- Provided instructions to generate unique invoice numbers.
-
-### 3. Automated Invoice Calculations
-
-The AI Agent is configured to prepare the following invoice information:
-
-| Invoice Field | Configuration |
-|---|---|
-| Invoice Number | Generated identifier starting with ORIONCON |
-| Invoice Date | Current date |
-| Due Date | 7 days after invoice date |
-| Taxes | 18% of the amount |
-| Discount | Provided discount percentage |
-| Total Amount | Amount − Discount + Taxes |
-
-### 4. Google Sheets – Invoice Record Management
-
-- Integrated Google Sheets with the Invoicer Agent as an available tool.
-- Configured the agent to append generated invoice details to the `Generated Invoices` worksheet.
-- Mapped the generated output fields to their respective spreadsheet columns.
-- Maintains structured invoice records for further tracking and management.
-
-**Output fields include:**
-- Invoice Number
-- Client Name
-- Email
-- Invoice Date
-- Due Date
-- Service
-- Amount
-- Taxes
-- Discount
-- Total Amount
-
-## 🛠️ Technologies Used
+## 🛠️ Tools & Technologies
 
 | Technology | Purpose |
 |---|---|
 | n8n | Workflow automation and orchestration |
-| Google Gemini 2.5 Flash Lite | AI model for invoice processing |
-| AI Agent | Processes billing information and prepares invoice details |
-| Google Sheets | Stores input billing data and generated invoice records |
-| System Prompt | Defines invoice generation rules and calculation instructions |
+| OpenAI GPT-5.4 | AI model powering the invoice generation agent |
+| AI Agent | Invoice generation, calculations, and tool interaction |
+| Google Sheets Trigger | Detects newly added input records |
+| Google Sheets | Stores client information and generated invoices |
+| Gmail | Sends automated invoice emails |
+| HTML & Inline CSS | Creates professionally formatted invoice emails |
 
-## ✨ Key Features
+---
 
-- **Automated Invoice Generation:** Processes new billing entries without requiring manual invoice preparation.
-- **AI-Powered Processing:** Uses Google Gemini to interpret client and service information.
-- **Invoice Number Generation:** Generates invoice identifiers using a predefined prefix.
-- **Automated Date Assignment:** Sets invoice dates and calculates payment due dates.
-- **Tax Calculation:** Applies the configured 18% tax rate.
-- **Discount Handling:** Processes the discount information provided in the input.
-- **Automated Data Entry:** Stores generated invoice details in Google Sheets.
-- **Workflow Automation:** Connects data collection, AI processing, and invoice record management into one workflow.
+## ⚙️ Workflow Architecture
 
-## 💼 Business Applications
-
-This automation workflow can be useful for:
-
-- Small businesses managing regular client billing.
-- Consulting firms generating service invoices.
-- Freelancers managing client payments.
-- Administrative teams handling repetitive invoicing tasks.
-- Businesses looking to streamline billing operations.
-- Organizations maintaining structured invoice records.
-
-## 📂 Repository Structure
+The automation follows a sequential workflow with AI-powered tool integrations.
 
 ```text
-AI-Billing-Invoice-Automation/
-│
-├── README.md
-├── Billing-and-Invoice-Agent.json
-└── .gitignore
+              Google Sheets
+              (Input / Logs)
+                    |
+                    v
+           Google Sheets Trigger
+                    |
+                    v
+                IF Node
+          Check Status is Blank
+                    |
+             +------+------+
+             |             |
+           TRUE           FALSE
+             |             |
+             v             v
+          AI Agent         Stop
+             |
+       +-----+------------------+
+       |                        |
+       v                        v
+  OpenAI Chat Model       Google Sheets Tool
+       |                        |
+       |                  Append Invoice
+       |                  to Output Sheet
+       |
+       +------------------------+
+       |
+       v
+    Gmail Tool
+       |
+       v
+  Send Invoice Email
+       |
+       v
+  Update Input Sheet
+    Status = Done
 ```
 
-## 🚀 How to Import and Run the Workflow
+### Workflow Execution Logic
 
-1. Download the workflow JSON file from this repository.
-2. Open your n8n workspace.
-3. Import the JSON workflow.
-4. Connect your Google Sheets account.
-5. Configure the Google Sheets Trigger with your input spreadsheet.
-6. Select your `Logs` worksheet.
-7. Configure your Google Gemini credentials.
-8. Connect the Google Sheets output tool to your `Generated Invoices` worksheet.
-9. Verify the input and output column mappings.
-10. Activate the workflow and test it by adding a new billing record.
+1. Google Sheets Trigger monitors the input worksheet.
+2. The IF node checks whether the `Status` field is blank.
+3. If the status is blank, the record proceeds to the AI Agent.
+4. If the status already contains a value, the record is skipped.
+5. The AI Agent generates the invoice details and performs the calculations.
+6. The Google Sheets tool appends the invoice to the output worksheet.
+7. The Gmail tool sends the invoice email to the client.
+8. The Google Sheets update node changes the original input record's status to `Done`.
 
-**Note:** You must configure your own Google Sheets document and API credentials. The exported workflow does not contain the original account credentials or spreadsheet access.
+---
 
-## ⚠️ Important Implementation Notes
+## 📸 Project Screenshots
 
-- The workflow is configured to generate invoice records in Google Sheets; PDF invoice creation and automatic email delivery are not included.
-- The AI Agent is instructed to generate unique invoice numbers, but a separate existing-invoice lookup and uniqueness validation step should be added before production use.
-- The discount is supplied as a percentage. Its conversion into a monetary discount should be verified before using the total amount for actual billing.
-- The configured tax rate and invoice calculations should be reviewed against applicable business and tax requirements.
+### 1. Complete n8n Workflow
 
-## 🎯 Project Objective
+The workflow below shows the complete automation, including the Google Sheets Trigger, IF node for status validation, AI Agent, OpenAI Chat Model, Google Sheets append tool, Gmail tool, and the final input-sheet status update.
 
-To demonstrate the practical application of AI agents and workflow automation in business operations by automating repetitive invoicing activities, processing billing information, performing configured calculations, and maintaining structured invoice records.
+![Complete n8n Workflow](workflow-architecture.png)
 
-## 👩‍💻 Developed By
+### 2. Automated Invoice Email
+
+This screenshot shows the invoice email generated by the AI Agent and sent through Gmail. It includes the client details, invoice number, invoice and due dates, service information, price, discount, tax calculation, and highlighted total amount payable.
+
+![Generated Invoice Email](invoice-email.jpeg)
+
+---
+
+## 🔄 Workflow Components
+
+### 1. Google Sheets Trigger
+
+The workflow begins with a Google Sheets Trigger configured to monitor the `Logs` worksheet.
+
+- Checks for newly added rows.
+- Configured to poll every minute.
+- Retrieves the client and service information required for invoice generation.
+
+**Input fields:**
+
+| Field | Description |
+|---|---|
+| Serial Number | Unique reference for the input record |
+| Client Name | Customer's name |
+| Email | Customer's email address |
+| Service | Service provided |
+| Amount | Original invoice price |
+| Discount | Applicable discount percentage |
+| Status | Invoice processing status |
+
+### 2. IF Node – Conditional Status Validation
+
+The IF node checks the `Status` column before allowing a record to proceed.
+
+**Condition:**
+
+`Status is equal to blank`
+
+| Condition | Output | Action |
+|---|---|---|
+| Status is blank | True | Send record to AI Agent |
+| Status contains a value | False | Stop processing |
+
+This conditional check prevents records that have already been processed from unnecessarily entering the invoice generation stage.
+
+### 3. AI Agent – Invoice Generation
+
+The AI Agent is the central component of this automation.
+
+It is powered by the OpenAI Chat Model and receives the input data directly from the Google Sheets Trigger.
+
+The agent is instructed to:
+
+- Understand the provided client information.
+- Generate an invoice number using the `ORIONCON` prefix.
+- Set the invoice date using the current date.
+- Calculate the due date as seven days after the invoice date.
+- Preserve the original price and discount percentage.
+- Calculate the discounted amount.
+- Calculate 18% tax on the discounted amount.
+- Calculate the final payable amount.
+- Append the invoice details to Google Sheets.
+- Send a professional invoice email using Gmail after the sheet append succeeds.
+
+The agent follows a detailed system prompt to maintain consistency in calculations, data handling, and invoice communication.
+
+### 4. OpenAI Chat Model
+
+The OpenAI Chat Model powers the AI Agent.
+
+It enables the agent to interpret input values, follow invoice generation instructions, perform calculations, and interact with the connected tools.
+
+**Configured model:** GPT-5.4
+
+### 5. Google Sheets Tool – Invoice Record Creation
+
+After calculating the invoice values, the AI Agent uses the Google Sheets append tool to store the generated invoice in the `Generated Invoices` worksheet.
+
+**Output sheet structure:**
+
+| No. | Column |
+|---:|---|
+| 1 | Invoice Number |
+| 2 | Client Name |
+| 3 | Email |
+| 4 | Invoice Date |
+| 5 | Due Date |
+| 6 | Service |
+| 7 | Price |
+| 8 | Discount |
+| 9 | Amount |
+| 10 | Taxes |
+| 11 | Total Amount |
+
+The original input values are preserved, while the calculated invoice values are added to the output sheet.
+
+### 6. Gmail Tool – Automated Invoice Email
+
+Once the Google Sheets append operation succeeds, the AI Agent uses the connected Gmail tool to send the invoice details to the client.
+
+The email is generated in HTML with a professional layout.
+
+**Email design features:**
+
+- ORION CONSULTING branding.
+- Dark navy-blue header.
+- Personalized customer greeting.
+- Invoice information table.
+- Detailed service and pricing breakdown.
+- Discount percentage.
+- Tax calculation at 18%.
+- Total payable amount highlighted.
+- Indian Rupee (₹) currency formatting.
+- Payment reminder with the due date.
+- Professional sign-off from Team ORION CONSULTING.
+
+The email uses the same invoice values generated for the Google Sheets record to maintain consistency between the saved invoice and customer communication.
+
+### 7. Update Row in Google Sheets – Status Tracking
+
+After the AI Agent completes its execution, the final Google Sheets node updates the original input record.
+
+- Identifies the record using its Serial Number.
+- Updates the `Status` column.
+- Sets the status to `Done`.
+
+This helps track processed records and prevents already-completed entries from being sent through the invoice generation process again.
+
+---
+
+## 🧮 Invoice Calculation Methodology
+
+The system uses the following calculation rules.
+
+| Field | Calculation |
+|---|---|
+| Price | Original price provided in the input |
+| Discount | Original discount percentage |
+| Amount After Discount | Price − (Price × Discount / 100) |
+| Taxes | Amount After Discount × 18 / 100 |
+| Total Amount | Amount After Discount + Taxes |
+| Invoice Date | Current date |
+| Due Date | Invoice Date + 7 days |
+
+All final financial values are rounded to two decimal places.
+
+### Calculation Example
+
+Consider the following test invoice:
+
+| Input | Value |
+|---|---:|
+| Client Name | Ananth Ambani |
+| Service | Website |
+| Price | ₹20,000.00 |
+| Discount | 10% |
+
+**Step 1 – Calculate Discount**
+
+Discount = 20,000 × 10 / 100
+
+Discount = ₹2,000.00
+
+**Step 2 – Calculate Amount After Discount**
+
+Amount = 20,000 − 2,000
+
+Amount = ₹18,000.00
+
+**Step 3 – Calculate Taxes**
+
+Taxes = 18,000 × 18 / 100
+
+Taxes = ₹3,240.00
+
+**Step 4 – Calculate Total Amount**
+
+Total Amount = 18,000 + 3,240
+
+Total Amount = ₹21,240.00
+
+### Final Invoice Summary
+
+| Invoice Detail | Value |
+|---|---|
+| Invoice Number | ORIONCON-583721 |
+| Client Name | Ananth Ambani |
+| Service | Website |
+| Invoice Date | 2026-12-06 |
+| Due Date | 2026-12-13 |
+| Price | ₹20,000.00 |
+| Discount | 10% |
+| Amount After Discount | ₹18,000.00 |
+| Taxes (18%) | ₹3,240.00 |
+| **Total Amount Payable** | **₹21,240.00** |
+
+---
+
+## 📧 Automated Invoice Email – Sample Output
+
+The generated invoice is sent to the client's email address through Gmail.
+
+The email includes:
+
+- Personalized greeting.
+- Invoice number and customer details.
+- Invoice and due dates.
+- Service description.
+- Original price and discount.
+- Discounted amount.
+- Applicable taxes.
+- Highlighted total amount payable.
+- Payment reminder.
+
+The email is designed using HTML tables and inline CSS to provide a clean, professional presentation across email clients.
+
+---
+
+## 🔐 Data Handling & Reliability
+
+The workflow includes several instructions and checks designed to improve reliability:
+
+- Uses the customer information supplied by the current input row.
+- Preserves the original client name, email, service, price, and discount.
+- Does not invent missing customer information.
+- Uses the same invoice values for Google Sheets and Gmail.
+- Sends the invoice email only after the Google Sheets append succeeds.
+- Avoids automatically retrying an uncertain email operation.
+- Does not claim successful invoice creation when the Google Sheets operation fails.
+- Uses a status field to identify records that have already been processed.
+
+---
+
+## 🧪 Testing & Validation
+
+The workflow was tested using sample client information.
+
+The successful test demonstrated:
+
+- Google Sheets Trigger detecting an input record.
+- IF node checking the processing status.
+- AI Agent generating invoice details.
+- Discount calculation.
+- 18% tax calculation on the discounted amount.
+- Total payable amount calculation.
+- Invoice details being used for the output record.
+- Automated Gmail invoice email generation.
+- Professional HTML email formatting.
+- Input sheet status update.
+
+The sample invoice calculation was verified:
+
+**₹20,000 − 10% discount + 18% tax on the discounted amount = ₹21,240.00**
+
+---
+
+## 💼 Business Benefits
+
+This automation provides several practical business benefits:
+
+**1. Reduced Manual Work**
+
+Automates repetitive invoice preparation and customer communication.
+
+**2. Consistent Calculations**
+
+Uses predefined formulas for discount, tax, and total payable amounts.
+
+**3. Organized Record Keeping**
+
+Maintains invoice information in a structured Google Sheets worksheet.
+
+**4. Faster Customer Communication**
+
+Sends invoice details automatically through Gmail.
+
+**5. Better Process Tracking**
+
+Uses status validation to identify completed records.
+
+**6. Improved Workflow Efficiency**
+
+Connects multiple business operations into one automated process.
+
+---
+
+## 🚀 Future Enhancements
+
+Potential improvements for future versions include:
+
+- PDF invoice generation and attachment.
+- Advanced invoice number uniqueness validation.
+- Dedicated error logging and failure notifications.
+- Payment tracking and automated reminders.
+- Invoice status dashboards using Power BI.
+- Integration with accounting and payment platforms.
+- Enhanced validation for customer and financial inputs.
+
+---
+
+## 📚 Key Learnings
+
+Through this project, I gained practical experience in:
+
+- Building end-to-end automation workflows using n8n.
+- Designing and configuring AI Agents.
+- Writing detailed system prompts for business automation.
+- Integrating OpenAI models with external tools.
+- Connecting Google Sheets with automated workflows.
+- Implementing conditional logic using IF nodes.
+- Performing automated financial calculations.
+- Generating structured invoice records.
+- Sending HTML-formatted emails through Gmail.
+- Managing workflow execution and status tracking.
+- Understanding how AI can automate real-world business processes.
+
+---
+
+## 👩‍💻 Author
 
 **Ramya Achar**
 
-Interested in Data Analytics, Artificial Intelligence, AI Agents, and Business Process Automation.
+Data Science & Analytics | AI Automation | Business Analytics
+
+GitHub: RamyaAchar34
+
+LinkedIn: Ramya Achar
 
 ---
-⭐ If you find this project interesting, feel free to explore the workflow and its implementation!
+
+⭐ If you find this project interesting, feel free to explore the workflow and share your feedback!
